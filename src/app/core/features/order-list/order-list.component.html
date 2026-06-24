@@ -1,0 +1,225 @@
+<div class="order-list-container">
+  <!-- Animated Header with Gradient -->
+  <div class="header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="icon-wrapper">
+          <mat-icon>inventory_2</mat-icon>
+        </div>
+        <div>
+          <h1>Orders</h1>
+          <p class="subtitle">{{ orders.length }} orders total</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" routerLink="/create-order" class="create-btn">
+          <mat-icon>add_circle</mat-icon>
+          New Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="!isLoading && orders.length > 0">
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ orders.length }}</span>
+        <span class="stat-label">Total Orders</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon pending">
+        <mat-icon>schedule</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ getOrdersByStatus('Pending') }}</span>
+        <span class="stat-label">Pending</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon processing">
+        <mat-icon>sync</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ getOrdersByStatus('Processing') }}</span>
+        <span class="stat-label">Processing</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon processed">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ getOrdersByStatus('Processed') }}</span>
+        <span class="stat-label">Processed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter Bar -->
+  <div class="toolbar" *ngIf="!isLoading && orders.length > 0">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input type="text" placeholder="Search orders..." (input)="applyFilter($event)" />
+    </div>
+    <div class="filter-actions">
+      <button mat-stroked-button (click)="clearFilter()" *ngIf="filterValue">
+        <mat-icon>clear</mat-icon>
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Table with Glass Effect -->
+  <div class="table-container">
+    <div class="loading-overlay" *ngIf="isLoading">
+      <div class="loader">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Loading orders...</p>
+      </div>
+    </div>
+
+    <table mat-table [dataSource]="filteredOrders" class="cool-table">
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> 
+          <span class="column-header">
+            <mat-icon>tag</mat-icon>
+            ID
+          </span>
+        </th>
+        <td mat-cell *matCellDef="let order"> 
+          <span class="id-badge">#{{ order.id }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Customer Column -->
+      <ng-container matColumnDef="customerName">
+        <th mat-header-cell *matHeaderCellDef> 
+          <span class="column-header">
+            <mat-icon>person</mat-icon>
+            Customer
+          </span>
+        </th>
+        <td mat-cell *matCellDef="let order">
+          <div class="customer-info">
+            <div class="avatar">{{ order.customerName.charAt(0).toUpperCase() }}</div>
+            <span>{{ order.customerName }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Total Amount Column -->
+      <ng-container matColumnDef="totalAmount">
+        <th mat-header-cell *matHeaderCellDef> 
+          <span class="column-header">
+            <mat-icon>attach_money</mat-icon>
+            Total
+          </span>
+        </th>
+        <td mat-cell *matCellDef="let order" class="amount-cell">
+          <span class="amount">{{ order.totalAmount | currency }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> 
+          <span class="column-header">
+            <mat-icon>circle</mat-icon>
+            Status
+          </span>
+        </th>
+        <td mat-cell *matCellDef="let order">
+          <div class="status-wrapper">
+            <span class="status-badge" 
+                  [style.backgroundColor]="getStatusConfig(order.status).bgColor"
+                  [style.color]="getStatusConfig(order.status).color">
+              <span class="status-dot" [style.backgroundColor]="getStatusConfig(order.status).color"></span>
+              {{ getStatusConfig(order.status).label }}
+            </span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Created Date Column -->
+      <ng-container matColumnDef="createdDate">
+        <th mat-header-cell *matHeaderCellDef> 
+          <span class="column-header">
+            <mat-icon>event</mat-icon>
+            Created
+          </span>
+        </th>
+        <td mat-cell *matCellDef="let order">
+          <div class="date-info">
+            <span class="date">{{ order.createdDate | date:'MMM d, y' }}</span>
+            <span class="time">{{ order.createdDate | date:'h:mm a' }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> 
+          <span class="column-header">
+            <mat-icon>more_horiz</mat-icon>
+            Actions
+          </span>
+        </th>
+        <td mat-cell *matCellDef="let order">
+          <div class="action-buttons">
+            <button mat-icon-button 
+                    color="primary" 
+                    [routerLink]="['/orders', order.id]"
+                    matTooltip="View Order"
+                    class="action-btn view-btn">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button 
+                    color="accent" 
+                    *ngIf="canProcessOrder(order.status)"
+                    (click)="processOrder(order.id)"
+                    matTooltip="Process Order"
+                    class="action-btn process-btn">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+    </table>
+
+    <!-- Empty State with Animation -->
+    <div class="empty-state" *ngIf="!isLoading && orders.length === 0">
+      <div class="empty-content">
+        <div class="empty-icon">
+          <mat-icon>inbox</mat-icon>
+        </div>
+        <h2>No orders yet</h2>
+        <p>Get started by creating your first order</p>
+        <button mat-raised-button color="primary" routerLink="/create-order" class="create-first-btn">
+          <mat-icon>add</mat-icon>
+          Create First Order
+        </button>
+      </div>
+    </div>
+
+    <!-- No Results State -->
+    <div class="empty-state" *ngIf="!isLoading && filteredOrders.length === 0 && orders.length > 0">
+      <div class="empty-content">
+        <div class="empty-icon">
+          <mat-icon>search_off</mat-icon>
+        </div>
+        <h2>No results found</h2>
+        <p>Try adjusting your search terms</p>
+        <button mat-stroked-button (click)="clearFilter()">Clear Search</button>
+      </div>
+    </div>
+  </div>
+</div>

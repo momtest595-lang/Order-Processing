@@ -1,0 +1,177 @@
+<div class="create-order-container">
+  <!-- Header with Glass Effect -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="icon-wrapper">
+          <mat-icon>add_shopping_cart</mat-icon>
+        </div>
+        <div>
+          <h1>Create New Order</h1>
+          <p class="subtitle">Fill in the details to create a new order</p>
+        </div>
+      </div>
+      <button mat-stroked-button (click)="onCancel()" class="cancel-btn">
+        <mat-icon>close</mat-icon>
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="form-card">
+    <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
+      <mat-card-content>
+        <!-- Customer Section -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <mat-icon>person_outline</mat-icon>
+              <h3>Customer Information</h3>
+            </div>
+            <div class="section-divider"></div>
+          </div>
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Customer Name</mat-label>
+            <input matInput formControlName="customerName" placeholder="Enter customer name">
+            <mat-icon matPrefix>person</mat-icon>
+            <mat-error *ngIf="orderForm.get('customerName')?.invalid && orderForm.get('customerName')?.touched">
+              {{ getErrorMessage('customerName') }}
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Items Section -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">
+              <mat-icon>shopping_cart</mat-icon>
+              <h3>Order Items</h3>
+              <span class="items-count">{{ itemsFormArray.length }} item(s)</span>
+            </div>
+            <button type="button" mat-raised-button color="primary" (click)="addItem()" class="add-item-btn">
+              <mat-icon>add</mat-icon>
+              Add Item
+            </button>
+          </div>
+          <div class="section-divider"></div>
+
+          <div formArrayName="items" class="items-container">
+            <div *ngFor="let item of itemsFormArray.controls; let i = index" 
+                 class="item-card" 
+                 [formGroupName]="i"
+                 [@slideIn]>
+              <div class="item-header">
+                <div class="item-number">
+                  <span class="number-badge">{{ i + 1 }}</span>
+                  <span class="item-label">Item #{{ i + 1 }}</span>
+                </div>
+                <button type="button" 
+                        mat-icon-button 
+                        color="warn" 
+                        (click)="removeItem(i)"
+                        [disabled]="itemsFormArray.length <= 1"
+                        class="remove-btn"
+                        matTooltip="Remove item">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+
+              <div class="item-fields">
+                <mat-form-field appearance="outline" class="item-field product-field">
+                  <mat-label>Product Name</mat-label>
+                  <input matInput formControlName="productName" placeholder="Enter product name">
+                  <mat-icon matPrefix>inventory_2</mat-icon>
+                  <mat-error *ngIf="item.get('productName')?.invalid && item.get('productName')?.touched">
+                    {{ getItemErrorMessage(i, 'productName') }}
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="item-field quantity-field">
+                  <mat-label>Quantity</mat-label>
+                  <input matInput type="number" formControlName="quantity" min="1">
+                  <mat-icon matPrefix>numbers</mat-icon>
+                  <mat-error *ngIf="item.get('quantity')?.invalid && item.get('quantity')?.touched">
+                    {{ getItemErrorMessage(i, 'quantity') }}
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="item-field price-field">
+                  <mat-label>Price</mat-label>
+                  <input matInput type="number" formControlName="price" min="0.01" step="0.01">
+                  <span matPrefix>$&nbsp;</span>
+                  <mat-error *ngIf="item.get('price')?.invalid && item.get('price')?.touched">
+                    {{ getItemErrorMessage(i, 'price') }}
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <!-- Item Preview -->
+              <div class="item-preview" *ngIf="item.get('productName')?.value && item.get('quantity')?.value && item.get('price')?.value">
+                <div class="preview-content">
+                  <span class="preview-product">{{ item.get('productName')?.value }}</span>
+                  <span class="preview-details">
+                    {{ item.get('quantity')?.value }} × {{ item.get('price')?.value | currency }}
+                  </span>
+                  <span class="preview-total">
+                    {{ (item.get('quantity')?.value * item.get('price')?.value) | currency }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty Items State -->
+          <div class="empty-items" *ngIf="itemsFormArray.length === 0">
+            <mat-icon>shopping_bag</mat-icon>
+            <p>No items added yet</p>
+            <button type="button" mat-stroked-button (click)="addItem()">
+              <mat-icon>add</mat-icon>
+              Add First Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Order Summary Preview -->
+        <div class="order-summary" *ngIf="itemsFormArray.length > 0">
+          <div class="summary-header">
+            <mat-icon>receipt_long</mat-icon>
+            <span>Order Summary</span>
+          </div>
+          <div class="summary-row" *ngFor="let item of itemsFormArray.controls; let i = index">
+            <span class="summary-product">{{ item.get('productName')?.value || 'Product' }}</span>
+            <span class="summary-details">
+              {{ item.get('quantity')?.value || 0 }} × {{ item.get('price')?.value || 0 | currency }}
+            </span>
+            <span class="summary-total">
+              {{ (item.get('quantity')?.value * item.get('price')?.value) | currency }}
+            </span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-total-row">
+            <span>Total Amount</span>
+            <span class="grand-total">{{ calculateTotal() | currency }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end" class="form-actions">
+        <button type="button" mat-button (click)="onCancel()" class="cancel-action-btn">
+          <mat-icon>close</mat-icon>
+          Cancel
+        </button>
+        <button type="submit" 
+                mat-raised-button 
+                color="primary" 
+                [disabled]="orderForm.invalid || isSubmitting"
+                class="submit-btn">
+          <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
+          <span *ngIf="!isSubmitting">
+            <mat-icon>check_circle</mat-icon>
+            Create Order
+          </span>
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

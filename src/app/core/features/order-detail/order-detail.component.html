@@ -1,0 +1,193 @@
+<div class="order-detail-container">
+  <!-- Back Button with Glass Effect -->
+  <button mat-icon-button class="back-button" (click)="goBack()" matTooltip="Back to Orders">
+    <mat-icon>arrow_back</mat-icon>
+    <span class="back-text">Back</span>
+  </button>
+
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="loader">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Loading order details...</p>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && order" class="order-content">
+    <!-- Header Card with Gradient -->
+    <div class="header-card">
+      <div class="order-header">
+        <div class="order-title">
+          <div class="order-id-wrapper">
+            <mat-icon>receipt</mat-icon>
+            <span class="order-id">Order #{{ order.id }}</span>
+          </div>
+          <span class="status-badge" 
+                [style.backgroundColor]="getStatusConfig(order.status).bgColor"
+                [style.color]="getStatusConfig(order.status).color">
+            <span class="status-dot" [style.backgroundColor]="getStatusConfig(order.status).color"></span>
+            {{ getStatusConfig(order.status).label }}
+          </span>
+        </div>
+        <div class="order-meta">
+          <div class="meta-item">
+            <mat-icon>calendar_today</mat-icon>
+            <span>Created: {{ order.createdDate | date:'full' }}</span>
+          </div>
+          <div class="meta-item" *ngIf="order.processedDate">
+            <mat-icon>check_circle</mat-icon>
+            <span>Processed: {{ order.processedDate | date:'full' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Info Cards -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon customer">
+          <mat-icon>person</mat-icon>
+        </div>
+        <div class="info-content">
+          <span class="info-label">Customer</span>
+          <span class="info-value">{{ order.customerName }}</span>
+        </div>
+      </div>
+
+      <div class="info-card highlight">
+        <div class="info-icon total">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div class="info-content">
+          <span class="info-label">Total Amount</span>
+          <span class="info-value total-amount">{{ order.totalAmount | currency }}</span>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="order.processedDate">
+        <div class="info-icon processed">
+          <mat-icon>event_available</mat-icon>
+        </div>
+        <div class="info-content">
+          <span class="info-label">Processed Date</span>
+          <span class="info-value">{{ order.processedDate | date:'medium' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Section -->
+    <div class="items-card">
+      <div class="items-header">
+        <div class="items-title">
+          <mat-icon>shopping_cart</mat-icon>
+          <h3>Order Items</h3>
+        </div>
+        <span class="items-count">{{ order.items.length }} item(s)</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="order.items" class="cool-table">
+          <ng-container matColumnDef="productName">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="column-header">
+                <mat-icon>inventory_2</mat-icon>
+                Product
+              </span>
+            </th>
+            <td mat-cell *matCellDef="let item">
+              <div class="product-cell">
+                <div class="product-icon">{{ item.productName.charAt(0).toUpperCase() }}</div>
+                <span>{{ item.productName }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="column-header">
+                <mat-icon>numbers</mat-icon>
+                Quantity
+              </span>
+            </th>
+            <td mat-cell *matCellDef="let item">
+              <span class="quantity-badge">{{ item.quantity }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="price">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="column-header">
+                <mat-icon>attach_money</mat-icon>
+                Price
+              </span>
+            </th>
+            <td mat-cell *matCellDef="let item" class="price-cell">
+              {{ item.price | currency }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="subtotal">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="column-header">
+                <mat-icon>summarize</mat-icon>
+                Subtotal
+              </span>
+            </th>
+            <td mat-cell *matCellDef="let item" class="subtotal-cell">
+              <span class="subtotal">{{ item.subtotal | currency }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="item-row"></tr>
+        </table>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ calculateTotal(order.items) | currency }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax (0%)</span>
+          <span>$0.00</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span class="grand-total">{{ order.totalAmount | currency }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-bar" *ngIf="canProcessOrder()">
+      <button mat-raised-button 
+              color="primary" 
+              (click)="processOrder()"
+              [disabled]="isProcessing"
+              class="process-btn">
+        <mat-spinner diameter="20" *ngIf="isProcessing"></mat-spinner>
+        <span *ngIf="!isProcessing">
+          <mat-icon>play_arrow</mat-icon>
+          Process Order
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Not Found State -->
+  <div class="not-found" *ngIf="!isLoading && !order">
+    <div class="not-found-content">
+      <div class="not-found-icon">
+        <mat-icon>error_outline</mat-icon>
+      </div>
+      <h2>Order Not Found</h2>
+      <p>The order you're looking for doesn't exist or has been removed.</p>
+      <button mat-raised-button color="primary" (click)="goBack()" class="back-home-btn">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Orders
+      </button>
+    </div>
+  </div>
+</div>

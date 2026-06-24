@@ -1,0 +1,101 @@
+/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+// Define your custom theme
+$order-processing-primary: mat.define-palette(mat.$indigo-palette);
+$order-processing-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
+$order-processing-warn: mat.define-palette(mat.$red-palette);
+
+$order-processing-theme: mat.define-light-theme((
+  color: (
+    primary: $order-processing-primary,
+    accent: $order-processing-accent,
+    warn: $order-processing-warn,
+  )
+));
+
+@include mat.all-component-themes($order-processing-theme);
+
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f5f7fa;
+}
+
+/* Snackbar Styles */
+.success-snackbar {
+  background: #4caf50;
+  color: white;
+  
+  .mat-mdc-snack-bar-action {
+    color: white;
+  }
+}
+
+.error-snackbar {
+  background: #f44336;
+  color: white;
+  
+  .mat-mdc-snack-bar-action {
+    color: white;
+  }
+}
+
+.info-snackbar {
+  background: #2196f3;
+  color: white;
+  
+  .mat-mdc-snack-bar-action {
+    color: white;
+  }
+}
+
+/* Utility Classes */
+.text-center {
+  text-align: center;
+}
+
+.mt-16 {
+  margin-top: 16px;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.mt-24 {
+  margin-top: 24px;
+}
+
+.mb-24 {
+  margin-bottom: 24px;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
